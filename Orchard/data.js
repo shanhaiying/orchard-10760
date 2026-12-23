@@ -16,6 +16,12 @@ function summary(rows){
  const weight=rows.reduce((s,r)=>s+r.v,0);
  return [rows.at(-1).c/100,(rows.at(-1).c/rows[0].o-1)*100,rows.reduce((s,r)=>s+r.c*r.v,0)/(100*weight),weight]
 }
+// Prices are integer cents. Round the ratio once, with exact ties away from zero.
+function percentText(open,close){
+ const delta=close-open,scaled=Math.abs(delta)*10000;
+ const units=Math.floor((2*scaled+open)/(2*open));
+ return (delta<0&&units?'-':'')+Math.floor(units/100)+'.'+String(units%100).padStart(2,'0')
+}
 function ma(r,i){return i<4?null:r.slice(i-4,i+1).reduce((s,d)=>s+d.c,0)/500}
 function csv(rows){return ['日期,开盘(元/kg),最高,最低,收盘,成交量(kg)',...rows.map(r=>[r.date,...[r.o,r.h,r.l,r.c].map(p=>(p/100).toFixed(2)),r.v].join(','))].join('\r\n')}
-if(typeof module!=='undefined')module.exports={markets,summary,ma,csv}
+if(typeof module!=='undefined')module.exports={markets,summary,ma,csv,percentText}

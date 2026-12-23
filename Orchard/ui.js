@@ -12,7 +12,9 @@ $('full').onclick=()=>range(0);$('month').onclick=()=>range(60);$('fruit').oncha
 function update(){
  all=markets[+$('fruit').value].rows;rows=all.filter(d=>d.date>=$('start').value&&d.date<=$('end').value);idx=rows.length-1;
  let values=summary(rows);
- $('metrics').innerHTML=['末日收盘 · 元/kg','区间涨跌 · %','加权均价 · 元/kg','累计成交 · kg'].map((title,i)=>'<article><small>'+title+'</small><b>'+(i===3?values[i].toLocaleString('en-US'):values[i].toFixed(2))+'</b></article>').join('');
+ const display=[values[0].toFixed(2),percentText(rows[0].o,rows.at(-1).c),values[2].toFixed(2),values[3].toLocaleString('en-US')];
+ $('metrics').innerHTML=['末日收盘 · 元/kg','区间涨跌 · %','加权均价 · 元/kg','累计成交 · kg'].map((title,i)=>'<article><small>'+title+'</small><b>'+display[i]+'</b></article>').join('');
+ document.querySelector('aside').scrollTo(0,0);
  $('count').textContent='逐日行情　/　'+rows.length+' 天';
  $('details').innerHTML=rows.slice().reverse().map(d=>'<tr><td>'+[d.date,...[d.o,d.h,d.l,d.c].map(money),d.v].join('</td><td>')+'</td></tr>').join('');
  draw()
@@ -37,6 +39,7 @@ function draw(){
  ctx.fillStyle=color+'99';ctx.fillRect(x-b/2,bottom,b,-70*d.v/vol);
  if(i%stride===0){ctx.fillStyle='#65756f';ctx.fillText(d.date.slice(5),Math.min(w-38,x-18),h-4)}
  if(i&&m[i-1]!=null){ctx.lineWidth=2;line(X(i-1),Y(m[i-1]),x,Y(m[i]),'#865ab0');ctx.lineWidth=1}
+ else if(m[i]!=null&&i===rows.length-1){ctx.fillStyle='#865ab0';ctx.beginPath();ctx.arc(x,Y(m[i]),3,0,2*Math.PI);ctx.fill()}
  });
  let d=rows[idx];ctx.setLineDash([4,4]);line(X(idx),5,X(idx),bottom,'#364d43');
  $('probe').textContent=d.date+'　开 '+money(d.o)+'　高 '+money(d.h)+'　低 '+money(d.l)+'　收 '+money(d.c)+'　量 '+d.v+' kg　MA5 '+(m[idx]?.toFixed(3)??'—')
